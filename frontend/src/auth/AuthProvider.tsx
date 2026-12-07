@@ -1,7 +1,7 @@
-// STEP 3 - AUTH PROVIDER (part 2 of 3)
+// AUTH PROVIDER (updated: logout is now wrapped in useCallback)
 // Wraps the whole app and holds the login logic. It calls our C# API,
 // saves the token, and remembers who is logged in.
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { ReactNode } from 'react';
 import { AuthContext } from './AuthContext';
 import { apiRequest, tokenStorage } from '../api/client';
@@ -49,11 +49,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     saveSession(response);
   }
 
-  function logout() {
+  // useCallback keeps ONE stable copy of this function between screen updates.
+  // That matters because the board page uses logout inside a useEffect, and a
+  // function that changes on every update would make that effect run over and over.
+  const logout = useCallback(() => {
     tokenStorage.clear();
     localStorage.removeItem(USER_KEY);
     setUser(null);
-  }
+  }, []);
 
   // Everything inside <AuthContext.Provider> can read these four values.
   return (
