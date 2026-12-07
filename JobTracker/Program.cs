@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json.Serialization;
 using JobTracker.Data;
 using JobTracker.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -9,16 +10,30 @@ using Scalar.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddControllers();
+
+// Controllers, and send/accept the status as words ("Interview") instead of numbers (2).
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 // The database (Step 5).
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// STEP 10 - LOGIN (JWT) SETUP
-// Register our token service: "when someone asks for ITokenService, give them a TokenService".
-builder.Services.AddScoped<ITokenService, TokenService>();
+// CORS: allow our React app (running on port 5173) to call this API from the browser.
+// Without this, the browser blocks the requests.
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+        policy.WithOrigins("http://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod());
+});
 
+// Our own services ("when someone asks for the interface, give them the real class").
+builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IJobApplicationService, JobApplicationService>();
+
+// LOGIN (JWT) SETUP
 // Read the secret key (from user-secrets). Stop immediately with a clear message if it's missing.
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("Jwt:Key is missing. Set it with: dotnet user-secrets set \"Jwt:Key\" \"<long random text>\"");
@@ -53,6 +68,9 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// CORS must come BEFORE authentication.
+app.UseCors("Frontend");
 
 // ORDER MATTERS: first work out WHO you are (Authentication),
 // then decide WHAT you may do (Authorization).
