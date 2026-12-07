@@ -1,6 +1,71 @@
-@JobTracker_HostAddress = http://localhost:5048
+@baseUrl = https://localhost:7176
+@email = test@example.com
+@password = Password123!
 
-GET {{JobTracker_HostAddress}}/weatherforecast/
-Accept: application/json
+### Register (only needed once per email)
+POST {{baseUrl}}/api/Auth/register
+Content-Type: application/json
 
-###
+{
+  "fullName": "Matodzi Nevhutala",
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Login (send this FIRST every time you restart the app)
+# @name login
+POST {{baseUrl}}/api/Auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### Who am I?
+GET {{baseUrl}}/api/Auth/me
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Create an application
+POST {{baseUrl}}/api/Applications
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "companyName": "Takealot",
+  "jobTitle": "Junior Software Developer",
+  "jobUrl": "https://example.com/jobs/123",
+  "location": "Cape Town",
+  "salaryRange": "R25 000 - R30 000",
+  "notes": "Found on LinkedIn",
+  "status": "Wishlist"
+}
+
+### List all my applications
+GET {{baseUrl}}/api/Applications
+Authorization: Bearer {{login.response.body.$.token}}
+
+### List only Interview applications
+GET {{baseUrl}}/api/Applications?status=Interview
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Search by company or job title
+GET {{baseUrl}}/api/Applications?search=take
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Get one (change the 1 to a real Id)
+GET {{baseUrl}}/api/Applications/1
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Move a card to another column
+PATCH {{baseUrl}}/api/Applications/1/status
+Authorization: Bearer {{login.response.body.$.token}}
+Content-Type: application/json
+
+{
+  "status": "Applied"
+}
+
+### Delete
+DELETE {{baseUrl}}/api/Applications/1
+Authorization: Bearer {{login.response.body.$.token}}
