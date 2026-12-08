@@ -32,6 +32,7 @@ builder.Services.AddCors(options =>
 // Our own services ("when someone asks for the interface, give them the real class").
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IJobApplicationService, JobApplicationService>();
+builder.Services.AddScoped<IProfileService, ProfileService>();
 
 // LOGIN (JWT) SETUP
 // Read the secret key (from user-secrets). Stop immediately with a clear message if it's missing.

@@ -2,6 +2,7 @@
 // and a form to add or edit applications. All data comes from our C# API.
 import { useEffect, useState } from 'react';
 import type { DragEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { ApiError } from '../api/client';
 import {
@@ -111,6 +112,9 @@ export default function BoardPage() {
           <button type="button" className="primary" onClick={() => setForm({ mode: 'create', status: 'Wishlist' })}>
             + Add job
           </button>
+          <Link to="/cv" className="nav-link">
+            My CV
+          </Link>
           <span>{user?.fullName}</span>
           <button type="button" onClick={logout}>
             Log out

@@ -1,4 +1,4 @@
-// STEP 6 - THE APP AND ITS ROUTES
+// THE APP AND ITS ROUTES
 // "Routing" decides which page to show for which address in the browser.
 import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
@@ -6,6 +6,7 @@ import { AuthProvider } from './auth/AuthProvider';
 import { useAuth } from './auth/useAuth';
 import LoginPage from './pages/LoginPage';
 import BoardPage from './pages/BoardPage';
+import CvPage from './pages/CvPage';
 
 // A "guard": if you are not logged in, you get sent to the login page.
 function ProtectedRoute({ children }: { children: ReactNode }) {
@@ -24,6 +25,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <BoardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/cv"
+            element={
+              <ProtectedRoute>
+                <CvPage />
               </ProtectedRoute>
             }
           />
