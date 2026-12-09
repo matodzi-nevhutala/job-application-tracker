@@ -1,17 +1,10 @@
-// THE JOB BOARD: five columns, cards you can drag between them,
-// and a form to add or edit applications. All data comes from our C# API.
-import { useEffect, useState } from 'react';
+// THE BOARD PAGE: five columns, cards you can drag between them,
+// a form to add or edit applications, and the AI analysis pop-up.
+// (Loading and changing the data now lives in the useApplications hook.)
+import { useState } from 'react';
 import type { DragEvent } from 'react';
-import { Link } from 'react-router-dom';
-import { useAuth } from '../auth/useAuth';
-import { ApiError } from '../api/client';
-import {
-  createApplication,
-  deleteApplication,
-  getApplications,
-  updateApplication,
-  updateStatus,
-} from '../api/applications';
+import { useApplications } from '../hooks/useApplications';
+import AnalysisPanel from '../components/AnalysisPanel';
 import ApplicationCard from '../components/ApplicationCard';
 import ApplicationForm from '../components/ApplicationForm';
 import { STATUSES } from '../types';
@@ -24,60 +17,20 @@ type FormState =
   | null;
 
 export default function BoardPage() {
-  const { user, logout } = useAuth();
+  const { applications, loading, error, setError, create, update, move, remove } = useApplications();
 
-  // STATE: everything this page needs to remember.
-  const [applications, setApplications] = useState<JobApplication[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<FormState>(null);
+  const [analysing, setAnalysing] = useState<JobApplication | null>(null); // job shown in the AI pop-up
   const [dragOver, setDragOver] = useState<ApplicationStatus | null>(null); // column being hovered
-
-  // LOAD the applications once, when the page first appears.
-  useEffect(() => {
-    getApplications()
-      .then(setApplications)
-      .catch((err) => {
-        if (err instanceof ApiError && err.status === 401) {
-          logout(); // the token expired or is invalid, so go back to the login page
-        } else {
-          setError('Could not load your applications. Is the API running?');
-        }
-      })
-      .finally(() => setLoading(false));
-  }, [logout]);
 
   // ADD or EDIT (called by the form)
   async function handleSave(input: ApplicationInput) {
     if (form?.mode === 'edit') {
-      const id = form.application.id;
-      await updateApplication(id, input);
-      // Update our local copy so the screen changes instantly.
-      setApplications((prev) =>
-        prev.map((a) => (a.id === id ? { ...a, ...input, updatedAt: new Date().toISOString() } : a)),
-      );
+      await update(form.application.id, input);
     } else {
-      const created = await createApplication(input);
-      setApplications((prev) => [created, ...prev]);
+      await create(input);
     }
     setForm(null); // close the pop-up
-  }
-
-  // MOVE a card to another column.
-  // "Optimistic update": we move it on screen FIRST so it feels instant,
-  // then tell the API. If the API says no, we put it back.
-  async function handleMove(application: JobApplication, status: ApplicationStatus) {
-    if (application.status === status) return;
-
-    const before = applications;
-    setApplications((prev) => prev.map((a) => (a.id === application.id ? { ...a, status } : a)));
-
-    try {
-      await updateStatus(application.id, status);
-    } catch {
-      setApplications(before);
-      setError('Could not move that card. Please try again.');
-    }
   }
 
   // DELETE (after asking "are you sure?")
@@ -86,8 +39,7 @@ export default function BoardPage() {
     if (!sure) return;
 
     try {
-      await deleteApplication(application.id);
-      setApplications((prev) => prev.filter((a) => a.id !== application.id));
+      await remove(application);
     } catch {
       setError('Could not delete that application. Please try again.');
     }
@@ -100,27 +52,18 @@ export default function BoardPage() {
     const id = Number(event.dataTransfer.getData('text/plain'));
     const application = applications.find((a) => a.id === id);
     if (application) {
-      void handleMove(application, status);
+      void move(application, status);
     }
   }
 
   return (
     <div className="page">
-      <header className="topbar">
-        <h1>Job Tracker</h1>
-        <div className="topbar-right">
-          <button type="button" className="primary" onClick={() => setForm({ mode: 'create', status: 'Wishlist' })}>
-            + Add job
-          </button>
-          <Link to="/cv" className="nav-link">
-            My CV
-          </Link>
-          <span>{user?.fullName}</span>
-          <button type="button" onClick={logout}>
-            Log out
-          </button>
-        </div>
-      </header>
+      <div className="page-toolbar">
+        <h1>Board</h1>
+        <button type="button" className="primary" onClick={() => setForm({ mode: 'create', status: 'Wishlist' })}>
+          + Add job
+        </button>
+      </div>
 
       {error && (
         <div className="error banner" role="alert">
@@ -168,7 +111,8 @@ export default function BoardPage() {
                       application={application}
                       onEdit={(a) => setForm({ mode: 'edit', application: a })}
                       onDelete={handleDelete}
-                      onStatusChange={handleMove}
+                      onStatusChange={move}
+                      onAnalyse={setAnalysing}
                     />
                   ))}
                   {items.length === 0 && <p className="empty">Nothing here yet</p>}
@@ -193,6 +137,9 @@ export default function BoardPage() {
           onCancel={() => setForm(null)}
         />
       )}
+
+      {/* The AI analysis pop-up for the chosen job. */}
+      {analysing && <AnalysisPanel key={analysing.id} application={analysing} onClose={() => setAnalysing(null)} />}
     </div>
   );
 }

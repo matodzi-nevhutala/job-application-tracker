@@ -9,9 +9,16 @@ interface Props {
   onEdit: (application: JobApplication) => void;
   onDelete: (application: JobApplication) => void;
   onStatusChange: (application: JobApplication, status: ApplicationStatus) => void;
+  onAnalyse: (application: JobApplication) => void; // opens the AI analysis panel
 }
 
-export default function ApplicationCard({ application, onEdit, onDelete, onStatusChange }: Props) {
+export default function ApplicationCard({
+  application,
+  onEdit,
+  onDelete,
+  onStatusChange,
+  onAnalyse,
+}: Props) {
   // DRAG AND DROP, step 1: when you start dragging a card, hide its id inside the drag.
   // The column you drop it on will read this id back out.
   function handleDragStart(event: DragEvent<HTMLElement>) {
@@ -46,6 +53,9 @@ export default function ApplicationCard({ application, onEdit, onDelete, onStatu
             </option>
           ))}
         </select>
+        <button type="button" className="ai" onClick={() => onAnalyse(application)}>
+          AI analysis
+        </button>
         <button type="button" onClick={() => onEdit(application)}>
           Edit
         </button>

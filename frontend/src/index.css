@@ -1,11 +1,11 @@
 /* Global styles for the whole app. */
 :root {
-  --bg: #f4f6fb;
+  --bg: #f5f7fb;
   --card: #ffffff;
   --text: #1c2333;
   --muted: #5d6b82;
-  --primary: #4f46e5;
-  --primary-hover: #4338ca;
+  --primary: #1d4ed8;
+  --primary-hover: #1e40af;
   --danger: #b42318;
   --danger-bg: #fef3f2;
   --border: #dde2ee;
@@ -33,12 +33,18 @@ textarea {
 h1,
 h2,
 h3,
+h4,
 p {
   margin: 0;
 }
 
 .muted {
   color: var(--muted);
+}
+
+.pre {
+  white-space: pre-wrap;
+  line-height: 1.55;
 }
 
 /* ---------- Shared form pieces ---------- */
@@ -76,7 +82,16 @@ p {
   font-size: 0.9rem;
 }
 
-button.primary {
+.success {
+  background: #ecfdf3;
+  color: #067647;
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+button.primary,
+.button-link.primary {
   background: var(--primary);
   color: #fff;
   border: none;
@@ -84,9 +99,12 @@ button.primary {
   padding: 0.6rem 1rem;
   font-weight: 600;
   cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
 }
 
-button.primary:hover:not(:disabled) {
+button.primary:hover:not(:disabled),
+.button-link.primary:hover {
   background: var(--primary-hover);
 }
 
@@ -139,39 +157,99 @@ button.link {
   font-size: 0.9rem;
 }
 
-/* ---------- Top bar ---------- */
-.page {
+/* ---------- App shell and navigation bar ---------- */
+.app-shell {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
-.topbar {
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: 60px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
-  padding: 0.9rem 1.5rem;
+  padding: 0 1.5rem;
   background: var(--card);
   border-bottom: 1px solid var(--border);
 }
 
-.topbar h1 {
-  font-size: 1.25rem;
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  height: 100%;
 }
 
-.topbar-right {
+.logo {
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--primary);
+}
+
+.logo span {
+  color: var(--text);
+}
+
+.nav-links {
+  display: flex;
+  height: 100%;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 1rem;
+  color: var(--muted);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+
+.nav-item:hover {
+  color: var(--text);
+}
+
+.nav-item.active {
+  color: var(--text);
+  border-bottom-color: var(--primary);
+}
+
+.nav-right {
   display: flex;
   align-items: center;
   gap: 1rem;
 }
 
-.topbar-right button:not(.primary) {
+.nav-right button {
   border: 1px solid var(--border);
   background: var(--card);
   border-radius: 8px;
   padding: 0.4rem 0.8rem;
   cursor: pointer;
+}
+
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 1.5rem 0;
+}
+
+.page-toolbar h1,
+.page-title {
+  font-size: 1.5rem;
 }
 
 .banner {
@@ -183,6 +261,399 @@ button.link {
 
 .board-message {
   padding: 2rem 1.5rem;
+}
+
+/* ---------- Search band and filters (Applications page) ---------- */
+.search-band {
+  display: flex;
+  justify-content: center;
+  padding: 1.75rem 1.5rem 1rem;
+  background: linear-gradient(180deg, #e6edfc 0%, var(--bg) 100%);
+}
+
+.search-bar {
+  width: 100%;
+  max-width: 900px;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.4rem 0.4rem 0.4rem 1.25rem;
+  box-shadow: 0 2px 10px rgba(28, 35, 51, 0.08);
+}
+
+.search-bar input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.search-bar button.primary {
+  border-radius: 999px;
+  padding: 0.7rem 1.4rem;
+  white-space: nowrap;
+}
+
+.filter-row {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0.25rem 1.5rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filter-chip {
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.filter-chip:hover {
+  border-color: #b8c4e0;
+}
+
+.filter-chip.active {
+  background: var(--text);
+  border-color: var(--text);
+  color: #fff;
+}
+
+.empty-state {
+  max-width: 420px;
+  margin: 3rem auto;
+  padding: 0 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+/* ---------- Two-pane layout: list on the left, details on the right ---------- */
+.split {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 1.5rem 2rem;
+  display: grid;
+  grid-template-columns: minmax(300px, 420px) 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.job-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.list-heading {
+  font-size: 1.1rem;
+}
+
+.job-item {
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.job-item:hover {
+  border-color: #b8c4e0;
+  box-shadow: 0 2px 8px rgba(28, 35, 51, 0.08);
+}
+
+.job-item.selected {
+  border: 2px solid var(--primary);
+  padding: calc(1rem - 1px);
+}
+
+.job-item-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.job-item-company {
+  color: var(--muted);
+}
+
+.job-item-meta {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.pill {
+  align-self: flex-start;
+  margin-top: 0.25rem;
+  background: #ecfdf3;
+  color: #067647;
+  font-weight: 600;
+  font-size: 0.82rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+}
+
+/* Small coloured tags showing the status, used in the list and the details pane. */
+.badge {
+  align-self: flex-start;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 6px;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.badge-Applied { background: #dbeafe; color: #1e40af; }
+.badge-Interview { background: #fef3c7; color: #92400e; }
+.badge-Offer { background: #dcfce7; color: #166534; }
+.badge-Rejected { background: #fee2e2; color: #991b1b; }
+
+/* ---------- Details pane ---------- */
+.detail {
+  position: sticky;
+  top: 76px;
+  max-height: calc(100vh - 92px);
+  overflow-y: auto;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.detail h2 {
+  font-size: 1.6rem;
+}
+
+.detail h3 {
+  font-size: 1.1rem;
+  margin-bottom: 0.6rem;
+}
+
+.detail-company {
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.detail-actions select,
+.detail-actions button:not(.primary) {
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 8px;
+  padding: 0.55rem 0.9rem;
+  cursor: pointer;
+}
+
+.detail-actions button.danger {
+  color: var(--danger);
+}
+
+.detail-block {
+  border-top: 1px solid var(--border);
+  padding-top: 1.25rem;
+}
+
+.detail-facts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.detail-facts li {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.detail-facts strong {
+  min-width: 110px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* ---------- AI analysis (used in the details pane and in the pop-up) ---------- */
+.analysis {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.analysis h4 {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.analysis button:not(.primary) {
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 8px;
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+}
+
+.analysis-actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.info-banner {
+  background: #eef2ff;
+  color: #3730a3;
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.score-high { --score-color: #16a34a; }
+.score-mid { --score-color: #d97706; }
+.score-low { --score-color: #dc2626; }
+
+.score-number {
+  font-size: 2.5rem;
+  font-weight: 700;
+  min-width: 5rem;
+  color: var(--score-color);
+}
+
+.score-bar {
+  flex: 1;
+  height: 12px;
+  background: #e5e7eb;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.score-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--score-color);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chip {
+  border-radius: 999px;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.chip-have {
+  background: #ecfdf3;
+  color: #067647;
+}
+
+.chip-missing {
+  background: #fffaeb;
+  color: #b54708;
+}
+
+.legend {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.bullets {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.bullet {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.evidence {
+  font-size: 0.85rem;
+}
+
+.evidence.verified {
+  color: #067647;
+}
+
+.evidence.unverified {
+  color: var(--danger);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.section-header h4 {
+  margin-bottom: 0;
+}
+
+.letter {
+  white-space: pre-wrap;
+  font-family: inherit;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.questions {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
 }
 
 /* ---------- The board ---------- */
@@ -265,7 +736,7 @@ button.add:hover {
   background: var(--card);
 }
 
-/* ---------- Cards ---------- */
+/* ---------- Board cards ---------- */
 .card {
   background: var(--card);
   border: 1px solid var(--border);
@@ -323,10 +794,17 @@ button.add:hover {
   color: var(--danger);
 }
 
-/* ---------- Add / edit pop-up ---------- */
+.card-actions button.ai {
+  color: var(--primary);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+
+/* ---------- Pop-ups (add/edit form and AI window) ---------- */
 .modal-backdrop {
   position: fixed;
   inset: 0;
+  z-index: 20;
   background: rgba(28, 35, 51, 0.5);
   display: grid;
   place-items: center;
@@ -367,22 +845,35 @@ button.add:hover {
   cursor: pointer;
 }
 
-@media (max-width: 600px) {
-  .form-grid {
-    grid-template-columns: 1fr;
-  }
-}
-/* ---------- My CV page and nav links ---------- */
-.nav-link {
-  color: var(--primary);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.nav-link:hover {
-  text-decoration: underline;
+.panel {
+  width: 100%;
+  max-width: 760px;
+  background: var(--card);
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-height: 100%;
+  overflow-y: auto;
 }
 
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.panel-header button {
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 8px;
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+}
+
+/* ---------- My CV page ---------- */
 .cv-content {
   width: 100%;
   max-width: 860px;
@@ -423,10 +914,28 @@ button.add:hover {
   align-items: center;
 }
 
-.success {
-  background: #ecfdf3;
-  color: #067647;
-  border-radius: 8px;
-  padding: 0.6rem 0.75rem;
-  font-size: 0.9rem;
+/* ---------- Small screens ---------- */
+@media (max-width: 860px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+
+  .detail {
+    position: static;
+    max-height: none;
+  }
+
+  .nav-left {
+    gap: 1rem;
+  }
+
+  .nav-user {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
 }

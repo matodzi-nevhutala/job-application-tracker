@@ -1,8 +1,8 @@
 // THE "MY CV" PAGE
-// You paste your master CV here once. Later, the AI feature compares it against job adverts.
+// You paste your master CV here once. The AI feature compares it against job adverts.
+// (The top navigation bar now comes from AppLayout, so this page no longer draws its own.)
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { ApiError } from '../api/client';
 import { getCv, saveCv } from '../api/profile';
@@ -50,16 +50,9 @@ export default function CvPage() {
 
   return (
     <div className="page">
-      <header className="topbar">
-        <h1>My CV</h1>
-        <div className="topbar-right">
-          <Link to="/" className="nav-link">
-            Back to board
-          </Link>
-        </div>
-      </header>
-
       <main className="cv-content">
+        <h1 className="page-title">My CV</h1>
+
         <p className="muted">
           Paste your master CV as plain text. It is stored in your account only, and it is sent to the AI
           service only when you click &quot;Analyse&quot; on a job. Tip: leave out your ID number and home
