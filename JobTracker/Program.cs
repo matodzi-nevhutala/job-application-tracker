@@ -33,6 +33,8 @@ builder.Services.AddCors(options =>
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IJobApplicationService, JobApplicationService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();
+builder.Services.AddScoped<IAiService, FakeAiService>();
+builder.Services.AddScoped<IAnalysisService, AnalysisService>();
 
 // LOGIN (JWT) SETUP
 // Read the secret key (from user-secrets). Stop immediately with a clear message if it's missing.

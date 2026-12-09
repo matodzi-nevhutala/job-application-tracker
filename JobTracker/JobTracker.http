@@ -1,3 +1,4 @@
+@appId = 1
 @baseUrl = https://localhost:7176
 @email = test@example.com
 @password = Password123!
@@ -68,4 +69,12 @@ Content-Type: application/json
 
 ### Delete
 DELETE {{baseUrl}}/api/Applications/1
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Run the AI analysis
+POST {{baseUrl}}/api/Applications/{{appId}}/analysis
+Authorization: Bearer {{login.response.body.$.token}}
+
+### Get the saved analysis
+GET {{baseUrl}}/api/Applications/{{appId}}/analysis
 Authorization: Bearer {{login.response.body.$.token}}
