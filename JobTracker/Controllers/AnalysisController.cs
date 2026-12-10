@@ -3,10 +3,11 @@ using JobTracker.Dtos;
 using JobTracker.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace JobTracker.Controllers;
 
-// STEP 19 - THE ANALYSIS CONTROLLER
+// THE ANALYSIS CONTROLLER (updated: running an analysis is now rate limited)
 // Addresses look like:  api/applications/5/analysis
 [Authorize]
 [Route("api/applications/{applicationId:int}/analysis")]
@@ -34,7 +35,10 @@ public class AnalysisController : ControllerBase
     }
 
     // POST api/applications/5/analysis -> run a new analysis
+    // [EnableRateLimiting("ai")] applies the "ai" limit set up in Program.cs.
+    // Reading the saved result (GET) is free, because it costs nothing to the AI service.
     [HttpPost]
+    [EnableRateLimiting("ai")]
     public async Task<ActionResult<AnalysisResponse>> RunAnalysis(int applicationId, CancellationToken cancellationToken)
     {
         var outcome = await _service.RunAsync(CurrentUserId, applicationId, cancellationToken);

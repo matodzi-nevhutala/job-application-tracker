@@ -1,5 +1,7 @@
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 using JobTracker.Data;
 using JobTracker.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -15,12 +17,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-// The database (Step 5).
+// The database.
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // CORS: allow our React app (running on port 5173) to call this API from the browser.
-// Without this, the browser blocks the requests.
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy =>
@@ -33,8 +34,42 @@ builder.Services.AddCors(options =>
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IJobApplicationService, JobApplicationService>();
 builder.Services.AddScoped<IProfileService, ProfileService>();
-builder.Services.AddScoped<IAiService, FakeAiService>();
+builder.Services.AddScoped<IAiService, FakeAiService>(); // <- the swap point for a real AI later
 builder.Services.AddScoped<IAnalysisService, AnalysisService>();
+
+// STEP 20 - RATE LIMITING
+// AI calls cost real money once a real AI is connected, so we cap how often one user can run them.
+// Policy "ai": each logged-in user gets a fixed number of analyses per hour.
+// Change AiPerHour in appsettings.json ("RateLimits": { "AiPerHour": 10 }) without touching the code.
+var aiPerHour = builder.Configuration.GetValue<int?>("RateLimits:AiPerHour") ?? 10;
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy("ai", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            // The "partition" decides WHO gets their own counter: the user's id (from their token),
+            // or their IP address if for some reason there is no user.
+            partitionKey: httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                          ?? httpContext.Connection.RemoteIpAddress?.ToString()
+                          ?? "anonymous",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = aiPerHour,
+                Window = TimeSpan.FromHours(1),
+                QueueLimit = 0 // don't queue extra requests, reject them straight away
+            }));
+
+    // A friendly message that our React app shows as it is.
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        await context.HttpContext.Response.WriteAsync(
+            "You have reached the hourly limit for AI analyses. Please try again later.",
+            cancellationToken);
+    };
+});
 
 // LOGIN (JWT) SETUP
 // Read the secret key (from user-secrets). Stop immediately with a clear message if it's missing.
@@ -75,9 +110,13 @@ app.UseHttpsRedirection();
 // CORS must come BEFORE authentication.
 app.UseCors("Frontend");
 
-// ORDER MATTERS: first work out WHO you are (Authentication),
-// then decide WHAT you may do (Authorization).
+// ORDER MATTERS: first work out WHO you are (Authentication)...
 app.UseAuthentication();
+
+// ...then count requests per user (the rate limiter needs to know who you are)...
+app.UseRateLimiter();
+
+// ...then decide WHAT you may do (Authorization).
 app.UseAuthorization();
 
 app.MapControllers();
