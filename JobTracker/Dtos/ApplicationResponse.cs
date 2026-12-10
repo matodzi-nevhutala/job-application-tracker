@@ -18,4 +18,8 @@ public class ApplicationResponse
     public DateTime? DateApplied { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
+
+    // NEW: the AI match score (0-100) from the saved analysis.
+    // null means "this job has not been analysed yet".
+    public int? MatchScore { get; set; }
 }

@@ -8,6 +8,7 @@ import AppLayout from './components/AppLayout';
 import ApplicationsPage from './pages/ApplicationsPage';
 import BoardPage from './pages/BoardPage';
 import CvPage from './pages/CvPage';
+import InsightsPage from './pages/InsightsPage';
 import LoginPage from './pages/LoginPage';
 
 // A "guard": if you are not logged in, you get sent to the login page.
@@ -23,7 +24,7 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<LoginPage />} />
 
-          {/* These three pages share the navigation bar from AppLayout, and all need a login. */}
+          {/* These pages share the navigation bar from AppLayout, and all need a login. */}
           <Route
             element={
               <ProtectedRoute>
@@ -33,6 +34,7 @@ export default function App() {
           >
             <Route path="/" element={<ApplicationsPage />} />
             <Route path="/board" element={<BoardPage />} />
+            <Route path="/insights" element={<InsightsPage />} />
             <Route path="/cv" element={<CvPage />} />
           </Route>
 

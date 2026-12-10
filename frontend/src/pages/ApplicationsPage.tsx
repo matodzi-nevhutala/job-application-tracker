@@ -6,6 +6,7 @@ import ApplicationDetail from '../components/ApplicationDetail';
 import ApplicationForm from '../components/ApplicationForm';
 import { STATUSES } from '../types';
 import type { ApplicationInput, ApplicationStatus, JobApplication } from '../types';
+import { scoreClass } from '../utils/score';
 
 // What the pop-up form is doing right now: closed (null), adding, or editing one.
 type FormState =
@@ -13,14 +14,18 @@ type FormState =
   | { mode: 'edit'; application: JobApplication }
   | null;
 
+type SortMode = 'recent' | 'match';
+
 // The filter chips: "All" plus the five statuses.
 const FILTERS: Array<'All' | ApplicationStatus> = ['All', ...STATUSES];
 
 export default function ApplicationsPage() {
-  const { applications, loading, error, setError, create, update, move, remove } = useApplications();
+  const { applications, loading, error, setError, create, update, move, remove, setMatchScore } =
+    useApplications();
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'All' | ApplicationStatus>('All');
+  const [sort, setSort] = useState<SortMode>('recent');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [form, setForm] = useState<FormState>(null);
 
@@ -33,8 +38,13 @@ export default function ApplicationsPage() {
     return matchesStatus && matchesSearch;
   });
 
+  // SORT: "recent" keeps the order the API gave us (most recently changed first).
+  // "match" puts the highest AI match score first; jobs with no score go last.
+  const sorted =
+    sort === 'match' ? [...filtered].sort((a, b) => (b.matchScore ?? -1) - (a.matchScore ?? -1)) : filtered;
+
   // The job shown on the right: the one you clicked, or the first in the list if none is chosen yet.
-  const selected = filtered.find((a) => a.id === selectedId) ?? filtered[0] ?? null;
+  const selected = sorted.find((a) => a.id === selectedId) ?? sorted[0] ?? null;
 
   // ADD or EDIT (called by the form)
   async function handleSave(input: ApplicationInput) {
@@ -123,21 +133,35 @@ export default function ApplicationsPage() {
         <div className="split">
           {/* LEFT: the list of jobs */}
           <div className="job-list">
-            <h2 className="list-heading">
-              Your applications <span className="muted">({filtered.length})</span>
-            </h2>
+            <div className="list-header">
+              <h2 className="list-heading">
+                Your applications <span className="muted">({sorted.length})</span>
+              </h2>
+              <select value={sort} onChange={(e) => setSort(e.target.value as SortMode)} aria-label="Sort applications">
+                <option value="recent">Most recent</option>
+                <option value="match">Best match</option>
+              </select>
+            </div>
 
-            {filtered.length === 0 ? (
+            {sorted.length === 0 ? (
               <p className="muted">No applications match your search.</p>
             ) : (
-              filtered.map((application) => (
+              sorted.map((application) => (
                 <button
                   key={application.id}
                   type="button"
                   className={`job-item ${selected?.id === application.id ? 'selected' : ''}`}
                   onClick={() => setSelectedId(application.id)}
                 >
-                  <span className={`badge badge-${application.status}`}>{application.status}</span>
+                  <span className="job-item-tags">
+                    <span className={`badge badge-${application.status}`}>{application.status}</span>
+                    {/* The AI match score, only shown once the job has been analysed. */}
+                    {application.matchScore !== null && (
+                      <span className={`match ${scoreClass(application.matchScore)}`}>
+                        {application.matchScore}% match
+                      </span>
+                    )}
+                  </span>
                   <span className="job-item-title">{application.jobTitle}</span>
                   <span className="job-item-company">{application.companyName}</span>
                   {application.location && <span className="job-item-meta">{application.location}</span>}
@@ -154,6 +178,7 @@ export default function ApplicationsPage() {
               onEdit={(a) => setForm({ mode: 'edit', application: a })}
               onDelete={handleDelete}
               onStatusChange={move}
+              onAnalysed={(score) => setMatchScore(selected.id, score)}
             />
           ) : (
             <div className="detail">

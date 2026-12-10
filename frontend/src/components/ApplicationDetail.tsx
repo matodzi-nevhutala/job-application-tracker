@@ -8,9 +8,10 @@ interface Props {
   onEdit: (application: JobApplication) => void;
   onDelete: (application: JobApplication) => void;
   onStatusChange: (application: JobApplication, status: ApplicationStatus) => void;
+  onAnalysed: (score: number) => void; // lets the list show the new match score
 }
 
-export default function ApplicationDetail({ application, onEdit, onDelete, onStatusChange }: Props) {
+export default function ApplicationDetail({ application, onEdit, onDelete, onStatusChange, onAnalysed }: Props) {
   return (
     <section className="detail">
       <div>
@@ -84,7 +85,7 @@ export default function ApplicationDetail({ application, onEdit, onDelete, onSta
       <div className="detail-block">
         <h3>AI analysis</h3>
         {/* "key" gives each job its own fresh AnalysisView, so results never leak between jobs. */}
-        <AnalysisView key={application.id} application={application} />
+        <AnalysisView key={application.id} application={application} onAnalysed={onAnalysed} />
       </div>
 
       <div className="detail-block">

@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace JobTracker.Services;
 
-// STEP 12 - THE APPLICATIONS SERVICE (the real work)
+// THE APPLICATIONS SERVICE (updated: every application now carries its AI match score)
 public class JobApplicationService : IJobApplicationService
 {
     private readonly AppDbContext _context;
@@ -36,21 +36,41 @@ public class JobApplicationService : IJobApplicationService
             query = query.Where(a => a.CompanyName.Contains(term) || a.JobTitle.Contains(term));
         }
 
-        // Most recently touched first.
-        var items = await query.OrderByDescending(a => a.UpdatedAt).ToListAsync();
+        // For each application, also look up its saved match score (if any).
+        // "(int?)" makes the score nullable, so a job with no analysis gives null instead of an error.
+        var rows = await query
+            .OrderByDescending(a => a.UpdatedAt) // most recently touched first
+            .Select(a => new
+            {
+                Application = a,
+                MatchScore = _context.ApplicationAnalyses
+                    .Where(x => x.JobApplicationId == a.Id)
+                    .Select(x => (int?)x.MatchScore)
+                    .FirstOrDefault()
+            })
+            .ToListAsync();
 
-        return items.Select(ToResponse).ToList();
+        return rows.Select(r => ToResponse(r.Application, r.MatchScore)).ToList();
     }
 
     // READ ONE -----------------------------------------------------------------
     public async Task<ApplicationResponse?> GetByIdAsync(int userId, int id)
     {
         // Both conditions matter: the right Id AND the right owner.
-        var application = await _context.JobApplications
+        var row = await _context.JobApplications
             .AsNoTracking()
-            .FirstOrDefaultAsync(a => a.Id == id && a.UserId == userId);
+            .Where(a => a.Id == id && a.UserId == userId)
+            .Select(a => new
+            {
+                Application = a,
+                MatchScore = _context.ApplicationAnalyses
+                    .Where(x => x.JobApplicationId == a.Id)
+                    .Select(x => (int?)x.MatchScore)
+                    .FirstOrDefault()
+            })
+            .FirstOrDefaultAsync();
 
-        return application is null ? null : ToResponse(application);
+        return row is null ? null : ToResponse(row.Application, row.MatchScore);
     }
 
     // CREATE -------------------------------------------------------------------
@@ -79,7 +99,7 @@ public class JobApplicationService : IJobApplicationService
         _context.JobApplications.Add(application);
         await _context.SaveChangesAsync();
 
-        return ToResponse(application);
+        return ToResponse(application, null); // a brand-new job has no analysis yet
     }
 
     // UPDATE (edit all fields) -----------------------------------------------
@@ -151,7 +171,7 @@ public class JobApplicationService : IJobApplicationService
 
     // A small helper that turns a database model into a response DTO.
     // Written once here so every method returns the same shape.
-    private static ApplicationResponse ToResponse(JobApplication a) => new()
+    private static ApplicationResponse ToResponse(JobApplication a, int? matchScore) => new()
     {
         Id = a.Id,
         CompanyName = a.CompanyName,
@@ -164,6 +184,7 @@ public class JobApplicationService : IJobApplicationService
         Status = a.Status,
         DateApplied = a.DateApplied,
         CreatedAt = a.CreatedAt,
-        UpdatedAt = a.UpdatedAt
+        UpdatedAt = a.UpdatedAt,
+        MatchScore = matchScore
     };
 }

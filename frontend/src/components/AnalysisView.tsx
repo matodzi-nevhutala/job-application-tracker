@@ -6,16 +6,12 @@ import { ApiError } from '../api/client';
 import { getAnalysis, runAnalysis } from '../api/analysis';
 import type { AnalysisResponse } from '../api/analysis';
 import type { JobApplication } from '../types';
+import { scoreClass } from '../utils/score';
 
 interface Props {
   application: JobApplication;
-}
-
-// Colour band for the score: green 70+, orange 40-69, red below 40.
-function scoreClass(score: number): string {
-  if (score >= 70) return 'score-high';
-  if (score >= 40) return 'score-mid';
-  return 'score-low';
+  // Optional: called with the new score after an analysis runs, so the job list can update.
+  onAnalysed?: (score: number) => void;
 }
 
 // The API sends UTC times that may arrive without a "Z" at the end.
@@ -25,7 +21,7 @@ function formatTime(value: string): string {
   return new Date(utc).toLocaleString();
 }
 
-export default function AnalysisView({ application }: Props) {
+export default function AnalysisView({ application, onAnalysed }: Props) {
   const [analysis, setAnalysis] = useState<AnalysisResponse | null>(null);
   const [loading, setLoading] = useState(true); // loading the SAVED analysis
   const [running, setRunning] = useState(false); // running a NEW analysis
@@ -44,7 +40,9 @@ export default function AnalysisView({ application }: Props) {
     setRunning(true);
     setError(null);
     try {
-      setAnalysis(await runAnalysis(application.id));
+      const response = await runAnalysis(application.id);
+      setAnalysis(response);
+      onAnalysed?.(response.result.matchScore); // tell the parent, so the list badge updates
     } catch (err) {
       // The API's messages are friendly: "Save your CV on the My CV page first." etc.
       setError(err instanceof ApiError ? err.message : 'Could not run the analysis. Is the API running?');

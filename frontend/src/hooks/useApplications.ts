@@ -1,6 +1,6 @@
 // A CUSTOM HOOK: shared logic for loading and changing the user's job applications.
-// Both the Applications page and the Board page use it, so the loading, adding,
-// editing, moving and deleting code is written ONCE instead of twice.
+// The Applications, Board and Insights pages all use it, so the loading, adding,
+// editing, moving and deleting code is written ONCE instead of three times.
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/useAuth';
 import { ApiError } from '../api/client';
@@ -73,5 +73,10 @@ export function useApplications() {
     setApplications((prev) => prev.filter((a) => a.id !== application.id));
   }
 
-  return { applications, loading, error, setError, create, update, move, remove };
+  // After an AI analysis runs, show its new score in the list straight away.
+  function setMatchScore(id: number, score: number) {
+    setApplications((prev) => prev.map((a) => (a.id === id ? { ...a, matchScore: score } : a)));
+  }
+
+  return { applications, loading, error, setError, create, update, move, remove, setMatchScore };
 }

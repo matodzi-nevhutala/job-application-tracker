@@ -1,5 +1,5 @@
 // THE APP SHELL: the navigation bar at the top of every page after login.
-// <Outlet /> is the spot where the current page (Applications, Board or My CV) is drawn.
+// <Outlet /> is the spot where the current page is drawn.
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 
@@ -23,6 +23,9 @@ export default function AppLayout() {
             </NavLink>
             <NavLink to="/board" className={linkClass}>
               Board
+            </NavLink>
+            <NavLink to="/insights" className={linkClass}>
+              Insights
             </NavLink>
             <NavLink to="/cv" className={linkClass}>
               My CV

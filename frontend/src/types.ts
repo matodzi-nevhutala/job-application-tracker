@@ -42,6 +42,7 @@ export interface JobApplication {
   dateApplied: string | null;
   createdAt: string;
   updatedAt: string;
+  matchScore: number | null; // the AI match score, or null if the job hasn't been analysed yet
 }
 
 // What we SEND when creating or editing (CreateApplicationRequest.cs / UpdateApplicationRequest.cs).
